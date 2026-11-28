@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f2fa">
+<title>Люми — виртуальный администратор</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#251935;background:#f6f2fa;--ink:#251935;--muted:#685a79;--soft:#f3edf8;--line:#e9e0f0;--purple:#603e85;--deep:#342146}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 20%,#fff8ee 0%,transparent 48%),radial-gradient(ellipse at 88% 80%,#e9def5 0%,transparent 44%),#f6f2fa;min-height:100svh}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible,.history:focus-visible{outline:2px solid #815aad;outline-offset:3px}
+.wrap{max-width:1160px;margin:auto;padding:36px 40px 22px}.mast{display:flex;align-items:center;justify-content:space-between;padding-bottom:30px;border-bottom:1px solid #dfd4e8}.brand{display:flex;align-items:center;gap:11px}.brand-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--deep);color:#fae7fb;font-size:24px}.brand-name{font:600 24px/1 Georgia,serif;letter-spacing:.14em}.brand-note{color:var(--muted);font-size:14px}.layout{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:64px;align-items:start;margin-top:44px}.intro{padding-top:18px}.eyebrow{font-size:13px;text-transform:uppercase;letter-spacing:.17em;color:#674b82;font-weight:750;margin:0 0 17px}.intro h1{font:400 clamp(42px,5.3vw,72px)/.97 Georgia,serif;letter-spacing:-.06em;margin:0}.intro h1 span{display:block;color:#6b488e;font-style:italic}.lede{font-size:17px;line-height:1.55;color:var(--muted);max-width:320px;margin:23px 0 27px}
+.price{border-top:1px solid #ded3e7;padding-top:16px}.price h2{font-size:15px;margin:0 0 8px}.price button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:0;border-bottom:1px solid #e5dceb;background:transparent;color:var(--ink);padding:12px 0;font-size:15px}.price button:hover{color:var(--purple);background:#f1e8f6}.price strong{white-space:nowrap;font-size:14px;color:var(--purple)}
+.chat{overflow:hidden;border:1px solid #e5d9ed;border-radius:25px;background:#fff;box-shadow:0 16px 55px #56346d1b;display:flex;flex-direction:column;height:clamp(505px,68svh,660px)}.chat-head{background:var(--deep);color:#fff;display:flex;align-items:center;gap:12px;padding:15px 18px}.avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-size:23px;background:#eadcf4;color:#583c72;flex:none}.identity{min-width:0;flex:1}.identity strong,.identity small{display:block}.identity strong{font-size:16px}.identity small{color:#e7d9f2;margin-top:3px;font-size:13px}.reset{background:transparent;color:#f3e9f9;border:1px solid #806993;border-radius:10px;padding:8px 10px;font-size:13px}.reset:hover{background:#4c345f}
+.history{overflow:auto;flex:1;min-height:0;padding:20px 21px 4px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}.bubble{max-width:89%;padding:11px 14px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:0}.assistant{align-self:flex-start;background:#f3edf8;border-radius:4px 16px 16px 16px}.visitor{align-self:flex-end;background:#68468c;color:#fff;border-radius:16px 4px 16px 16px}.choices{display:flex;flex-wrap:wrap;gap:7px;padding:12px 19px 9px}.choices:empty{padding:0}.chip{border:1px solid #dfd1eb;background:#fff;color:#54346f;border-radius:18px;padding:7px 11px;font-size:13px;line-height:1.2;min-height:34px}.chip:hover{background:#f1e8f8}.compose{margin:8px 17px 15px;display:flex;gap:8px;border:1px solid #e4d9ec;border-radius:15px;padding:5px;background:#fbf8fd}.compose input{min-width:0;flex:1;padding:8px;border:0;background:transparent;color:var(--ink);font-size:16px;border-radius:10px}.compose input::placeholder{color:#756482}.send{border:0;border-radius:10px;background:var(--purple);color:white;padding:8px 12px;font-size:14px}.send:hover{background:#4c2b70}.note{margin:12px 3px 0;color:var(--muted);font-size:13px;line-height:1.45}
+.ticket{align-self:flex-start;max-width:100%;width:315px;border:1px solid #dfd0eb;background:#fcf9ff;border-radius:14px;padding:12px 14px;font-size:14px}.ticket h3{font-size:15px;margin:0 0 8px}.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}.ticket dt{color:var(--muted)}.ticket dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:820px){.wrap{padding:24px}.layout{gap:28px;margin-top:25px}.intro{padding-top:14px}}
+@media(max-width:640px){.wrap{padding:16px 13px}.mast{padding-bottom:13px}.brand-icon{width:31px;height:31px;font-size:20px}.brand-name{font-size:19px}.brand-note{font-size:12px}.layout{display:flex;flex-direction:column;gap:13px;margin-top:0}.intro{padding:13px 3px 0;width:100%}.intro h1{font-size:35px;letter-spacing:-.05em}.intro h1 span{display:inline}.eyebrow,.price{display:none}.lede{font-size:14px;margin:7px 0 0;max-width:none}.demo{width:100%}.chat{height:clamp(425px,calc(100svh - 178px),650px);border-radius:19px}.chat-head{padding:11px 13px}.history{padding:14px 13px 3px}.choices{padding:8px 11px 3px}.compose{margin:8px 11px 11px}.bubble{max-width:94%}.note{margin-top:7px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="mast">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><span class="brand-name">ЛЮМИ</span></div>
+  <span class="brand-note">Студия красоты · демо</span>
+</header>
+<div class="layout">
+  <section class="intro">
+    <p class="eyebrow">Виртуальный администратор</p>
+    <h1>Запись <span>в чате</span></h1>
+    <p class="lede">Узнайте цену, выберите время и оставьте пробную заявку.</p>
+    <div class="price">
+      <h2>Услуги студии</h2>
+      <div id="prices"></div>
+    </div>
+  </section>
+  <section class="demo" aria-label="Демонстрация чата">
+    <div class="chat">
+      <header class="chat-head">
+        <span class="avatar" aria-hidden="true">✦</span>
+        <div class="identity"><strong>Люми</strong><small>Виртуальный администратор</small></div>
+        <button class="reset" type="button" id="reset">Начать заново</button>
+      </header>
+      <div class="history" role="log" aria-live="polite" aria-label="Сообщения" tabindex="0"></div>
+      <div class="choices" aria-label="Быстрые ответы"></div>
+      <form class="compose" autocomplete="off">
+        <input name="message" aria-label="Сообщение для Люми" placeholder="Напишите сообщение…" maxlength="280" required>
+        <button class="send">Отправить</button>
+      </form>
+    </div>
+    <p class="note">Цены и расписание условные. Пробная заявка остаётся в чате.</p>
+  </section>
+</div>
+</main>
+<script>
+"use strict";
+const services = [
+  { name: "Маникюр с покрытием", price: "2 400 ₽", duration: "около 1,5 часа", pattern: /маникюр|ногт|гель.?лак|покрыти/ },
+  { name: "Женская стрижка", price: "2 800 ₽", duration: "около 1 часа", pattern: /стриж|подстрич|волос/ },
+  { name: "Оформление бровей", price: "1 500 ₽", duration: "около 40 минут", pattern: /бров/ },
+  { name: "Педикюр с покрытием", price: "3 200 ₽", duration: "около 1,5 часа", pattern: /педикюр/ }
+];
+const history = document.querySelector(".history");
+const choices = document.querySelector(".choices");
+const form = document.querySelector(".compose");
+const input = form.elements.message;
+const start = ["Сколько стоит маникюр?", "Есть время завтра вечером?", "Какие услуги есть?"];
+const hours = ["11:00", "13:30", "16:00", "17:30", "18:30", "19:30"];
+let booking;
+
+function addMessage(text, role = "assistant") {
+  const message = document.createElement("p");
+  message.className = "bubble " + role;
+  message.textContent = text;
+  history.append(message);
+  history.scrollTop = history.scrollHeight;
+}
+function suggest(labels = start) {
+  choices.replaceChildren(...labels.map(label => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip";
+    button.textContent = label;
+    button.addEventListener("click", () => { input.focus({preventScroll:true}); submit(label); });
+    return button;
+  }));
+  history.scrollTop = history.scrollHeight;
+}
+function answer(message, labels) {
+  addMessage(message);
+  suggest(labels);
+}
+function clearBooking() {
+  booking = { service: null, day: "", period: "", time: "", stage: "" };
+}
+function serviceChoices() {
+  return services.map(item => item.name);
+}
+function priceList() {
+  return services.map(item => item.name + " — " + item.price).join("\n");
+}
+function getDay(text) {
+  if (/послезавтра/.test(text)) return "Послезавтра";
+  if (/завтра/.test(text)) return "Завтра";
+  if (/сегодн/.test(text)) return "Сегодня";
+  if (/суббот/.test(text)) return "В субботу";
+  if (/воскресен/.test(text)) return "В воскресенье";
+  if (/понедельник/.test(text)) return "В понедельник";
+  if (/пятниц/.test(text)) return "В пятницу";
+  if (/четверг/.test(text)) return "В четверг";
+  if (/сред[ау]/.test(text)) return "В среду";
+  if (/вторник/.test(text)) return "Во вторник";
+  return "";
+}
+function getPeriod(text) {
+  const after = text.match(/после\s*(1[0-9]|2[0-3])(?:[:.]00)?\b/);
+  if (after) return "после " + after[1];
+  if (/вечер/.test(text)) return "вечер";
+  if (/утр|до\s*12/.test(text)) return "утро";
+  if (/днём|днем|обед/.test(text)) return "день";
+  return "";
+}
+function slots() {
+  if (booking.period === "вечер") return hours.slice(4);
+  if (/^после \d+$/.test(booking.period)) {
+    const limit = Number(booking.period.split(" ")[1]);
+    return hours.filter(hour => Number(hour.slice(0,2)) * 60 + Number(hour.slice(3)) > limit * 60);
+  }
+  if (booking.period === "утро") return hours.slice(0,1);
+  if (booking.period === "день") return hours.slice(1,4);
+  return hours;
+}
+function offerTime() {
+  if (!booking.day) {
+    booking.stage = "day";
+    answer("На какой день посмотреть время?", ["Сегодня", "Завтра", "Послезавтра"]);
+    return;
+  }
+  booking.stage = "time";
+  const available = slots();
+  if (!available.length) {
+    answer("После этого времени свободных окон нет. Показать все окна на этот день?", ["Показать все окна", "Завтра"]);
+    return;
+  }
+  answer(booking.day + " в демо-расписании есть такие окна: " + available.join(", ") + ". Какое вам удобно?", available);
+}
+function askService() {
+  booking.stage = "service";
+  answer("На какую услугу хотите записаться?", serviceChoices());
+}
+function finish(name) {
+  addMessage(name + ", пробная заявка готова. Вот что увидел бы администратор.");
+  const ticket = document.createElement("section");
+  ticket.className = "ticket";
+  const heading = document.createElement("h3");
+  heading.textContent = "Пробная заявка";
+  const details = document.createElement("dl");
+  for (const [label, value] of [["Клиент", name], ["Услуга", booking.service.name], ["Время", booking.day + ", " + booking.time], ["Статус", "Ожидает подтверждения"]]) {
+    const key = document.createElement("dt");
+    key.textContent = label;
+    const data = document.createElement("dd");
+    data.textContent = value;
+    details.append(key, data);
+  }
+  ticket.append(heading, details);
+  history.append(ticket);
+  clearBooking();
+  suggest(["Посмотреть услуги", "Оставить ещё заявку"]);
+}
+function submit(raw) {
+  const message = raw.trim();
+  if (!message) return;
+  addMessage(message, "visitor");
+  const text = message.toLowerCase();
+  const day = getDay(text);
+  const period = getPeriod(text);
+  const time = text.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+  const service = (text.includes("педикюр") && !text.includes("маникюр")) ? services[3] : services.find(item => item.pattern.test(text));
+  const asksPrice = /сколько|цен|стоим|прайс|поч[её]м/.test(text);
+  const asksBooking = /запис|заявк|врем[яени]|окн|свобод/.test(text) || Boolean(day || period || time);
+
+  if (/^(отмена|отменить|передумал[аи]?|сбросить)$/i.test(message)) {
+    clearBooking();
+    answer("Хорошо, прервали оформление заявки. Чем могу помочь?");
+    return;
+  }
+  if (/сняти|снять|старое покрытие/.test(text) && !service && !asksBooking) {
+    answer("Снятие покрытия перед новым маникюром стоит 300 ₽. Маникюр с покрытием и снятием — 2 700 ₽.", ["Записаться на маникюр", "Какие услуги есть?"]);
+    return;
+  }
+  if (/адрес|находит|график|час[ыо] работы|до скольки/.test(text)) {
+    answer("В демо студия работает каждый день с 10:00 до 21:00.", ["Посмотреть время", "Какие услуги есть?"]);
+    return;
+  }
+  if (/сколько.{0,20}(длится|занимает|по времени)/.test(text) && service) {
+    answer(service.name + " занимает " + service.duration + ".", ["Записаться на услугу", "Какие услуги есть?"]);
+    booking.service = service;
+    return;
+  }
+  if (asksPrice && !service && !asksBooking || /какие услуги|посмотреть услуги|список услуг|^услуги$/.test(text)) {
+    answer("Вот цены на услуги студии:\n" + priceList(), serviceChoices());
+    return;
+  }
+  if (text === "показать все окна") {
+    booking.period = "";
+    offerTime();
+    return;
+  }
+  if (day && booking.day !== day) {
+    booking.day = day;
+    booking.period = "";
+  }
+  if (period) booking.period = period;
+  if (service) booking.service = service;
+
+  if (service && asksPrice) {
+    addMessage(service.name + " — " + service.price + ", по времени " + service.duration + ".");
+    if (!asksBooking) {
+      suggest(["Записаться на услугу", "Какие услуги есть?"]);
+      return;
+    }
+  }
+  if (booking.stage === "name" && !asksBooking && !service) {
+    const name = message.replace(/^(меня зовут|имя)\s*[:—-]?\s*/i, "").trim();
+    if (!/^[\p{L}][\p{L}'’ -]{1,39}$/u.test(name) || /^(да|нет|привет|здравствуйте|спасибо|ок|хорошо)$/i.test(name)) {
+      answer("Напишите имя для пробной заявки. Например, Анна.", ["Анна"]);
+      return;
+    }
+    finish(name);
+    return;
+  }
+  if (booking.stage === "service" && service) {
+    offerTime();
+    return;
+  }
+  if (time && !period && !text.includes("после") && booking.day && booking.service) {
+    const selected = time[1].padStart(2, "0") + ":" + time[2];
+    const available = slots();
+    if (!available.includes(selected)) {
+      if (!available.length) { offerTime(); return; }
+      answer("На " + selected + " слота нет. Можно выбрать " + available.join(" или ") + ".", available);
+      return;
+    }
+    booking.time = selected;
+    booking.stage = "name";
+    answer("Вы выбрали " + booking.day.toLowerCase() + ", " + selected + ". Как к вам обращаться? Для демо можно указать вымышленное имя.", ["Анна"]);
+    return;
+  }
+  if (asksBooking) {
+    if (booking.service) offerTime();
+    else askService();
+    return;
+  }
+  if (service) {
+    answer(service.name + " — " + service.price + ", по времени " + service.duration + ". Посмотреть свободные окна?", ["Записаться на услугу", "Какие услуги есть?"]);
+    return;
+  }
+  if (booking.stage === "service") { askService(); return; }
+  if (booking.stage === "day" || booking.stage === "time") { offerTime(); return; }
+  answer("Могу подсказать стоимость, показать свободное время или оформить пробную заявку. Что вас интересует?");
+}
+function reset() {
+  clearBooking();
+  history.replaceChildren();
+  input.value = "";
+  answer("Здравствуйте! Я Люми, виртуальный администратор студии красоты. Подскажу по услугам и помогу выбрать время для записи.");
+}
+const prices = document.querySelector("#prices");
+for (const service of services) {
+  const button = document.createElement("button");
+  button.type = "button";
+  const name = document.createElement("span");
+  name.textContent = service.name;
+  const price = document.createElement("strong");
+  price.textContent = service.price;
+  button.append(name, price);
+  button.addEventListener("click", () => submit("Сколько стоит " + service.name.toLowerCase() + "?"));
+  prices.append(button);
+}
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const message = input.value;
+  input.value = "";
+  submit(message);
+});
+document.querySelector("#reset").addEventListener("click", reset);
+reset();
+</script>
+</body>
+</html>
